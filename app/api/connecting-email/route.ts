@@ -3,11 +3,6 @@ import { Composio } from '@composio/core';
 import { VercelProvider } from "@composio/vercel";
 import { cookies } from 'next/headers';
 
-const composio = new Composio({
-    apiKey: process.env.COMPOSIO_API_KEY,
-    provider: new VercelProvider(),
-});
-
 export async function POST(req: NextRequest) {
     try {
         const { action, platform, connectionId, user_id: body_user_id } = await req.json();
@@ -28,7 +23,11 @@ export async function POST(req: NextRequest) {
             }
 
             try {
-                const connectionRequest = await composio.connectedAccounts.initiate(
+                if (!process.env.COMPOSIO_API_KEY) {
+                return NextResponse.json({ success: false, error: 'Missing COMPOSIO_API_KEY', note: 'Email connection requires Composio. Add COMPOSIO_API_KEY to ~/.config/open-genspark/.env' }, { status: 500 });
+            }
+            const composio = new Composio({ apiKey: process.env.COMPOSIO_API_KEY!, provider: new VercelProvider() });
+            const connectionRequest = await composio.connectedAccounts.initiate(
                     userId,
                     'ac_oDEo4VdzOfBk'
                 );

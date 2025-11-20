@@ -5,10 +5,13 @@ import { generateText, generateObject } from 'ai';
 import { google } from "@ai-sdk/google";
 import { z } from 'zod';
 
-const composio = new Composio({
-    apiKey: process.env.COMPOSIO_API_KEY,
+function getComposioOrNull() {
+  if (!process.env.COMPOSIO_API_KEY) return null;
+  return new Composio({
+    apiKey: process.env.COMPOSIO_API_KEY!,
     provider: new VercelProvider()
-});
+  });
+}
 
 // Fixed HTML templates for different slide types
 function generateSlideHTML(slide: any, style: string = 'professional') {
@@ -239,7 +242,7 @@ const slideSchema = z.object({
 const SLIDE_GENERATOR_TOOL = 'GENERATE_PRESENTATION_SLIDES';
 
 // Initialize custom slide generation tool
-async function initializeSlideGenerationTool() {
+async function initializeSlideGenerationTool(composio: Composio) {
     try {
         const tool = await composio.tools.createCustomTool({
             slug: SLIDE_GENERATOR_TOOL,
@@ -321,7 +324,7 @@ Generate substantial, professional content that accurately reflects the provided
 
 const PUPPETEER_TOOL = 'PUPPETEER_BROWSER';
 
-async function initializePuppeteerTool() {
+async function initializePuppeteerTool(composio: Composio) {
   try {
     const tool = await composio.tools.createCustomTool({
       slug: PUPPETEER_TOOL,
@@ -383,6 +386,7 @@ async function initializePuppeteerTool() {
 export async function POST(req: NextRequest) {
     try {
         const { prompt, selectedTool, conversationHistory, userId, sheetUrl, docUrl } = await req.json();
+        const composio = getComposioOrNull();
         
         // Validate userId is provided
         if (!userId) {
@@ -415,9 +419,11 @@ export async function POST(req: NextRequest) {
             });
         }
         
-        // Initialize the custom slide generation tool
-        await initializeSlideGenerationTool();
-        await initializePuppeteerTool();
+        // Initialize Composio-backed tools only if key is available
+        if (composio) {
+          await initializeSlideGenerationTool(composio);
+          await initializePuppeteerTool(composio);
+        }
         
         // --- REMOVED SLIDE GENERATION LOGIC ---
         // The old logic was too simple and has been removed.

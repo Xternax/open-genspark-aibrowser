@@ -3,11 +3,6 @@ import { generateText } from 'ai';
 import { Composio } from '@composio/core';
 import { VercelProvider } from '@composio/vercel';
 
-const composio = new Composio({
-    apiKey: process.env.COMPOSIO_API_KEY,
-    provider: new VercelProvider()
-});
-
 export async function POST(req: Request) {
   try {
     const { message, sheetUrl, conversationHistory, userId } = await req.json();
@@ -34,7 +29,12 @@ export async function POST(req: Request) {
       );
     }
 
-    const tools = await composio.tools.get(
+   const composio = new Composio({
+     apiKey: process.env.COMPOSIO_API_KEY!,
+     provider: new VercelProvider()
+   });
+
+   const tools = await composio.tools.get(
         userId,
         {
             toolkits: ['GOOGLESHEETS']

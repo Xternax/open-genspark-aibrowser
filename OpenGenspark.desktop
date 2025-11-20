@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Open Genspark
+Comment=AI assistant with Google Docs/Sheets and PPT generator
+Exec=bash -c '"$(dirname %k)"/run_open_genspark.sh'
+Icon=utilities-terminal
+Terminal=true
+Categories=Utility;Development;
+StartupWMClass=OpenGenspark
